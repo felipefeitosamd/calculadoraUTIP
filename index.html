@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Calculadora UTIP – Dr. Felipe Feitosa</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal:       #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-mid:   #1D9E75;
+    --teal-dark:  #085041;
+    --teal-border:#9FE1CB;
+    --amber:      #BA7517;
+    --amber-bg:   #FAEEDA;
+    --amber-brd:  #FAC775;
+    --amber-txt:  #633806;
+    --red-bg:     #FCEBEB;
+    --red-brd:    #F7C1C1;
+    --red-txt:    #A32D2D;
+    --blue-bg:    #E6F1FB;
+    --blue-brd:   #B5D4F4;
+    --blue-txt:   #185FA5;
+    --bg:         #ffffff;
+    --bg2:        #f5f5f3;
+    --bg3:        #eeede9;
+    --txt:        #1a1a18;
+    --txt2:       #5f5e5a;
+    --txt3:       #888780;
+    --brd:        rgba(0,0,0,0.12);
+    --brd2:       rgba(0,0,0,0.22);
+    --radius:     8px;
+    --radius-lg:  12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:    #1c1c1a;
+      --bg2:   #252522;
+      --bg3:   #2e2e2b;
+      --txt:   #f0ede6;
+      --txt2:  #a8a69e;
+      --txt3:  #6e6d68;
+      --brd:   rgba(255,255,255,0.10);
+      --brd2:  rgba(255,255,255,0.20);
+      --teal-light: #04342C;
+      --teal-border:#0F6E56;
+      --amber-bg:   #412402;
+      --amber-brd:  #854F0B;
+      --amber-txt:  #FAC775;
+      --red-bg:     #501313;
+      --red-brd:    #A32D2D;
+      --red-txt:    #F7C1C1;
+      --blue-bg:    #042C53;
+      --blue-brd:   #185FA5;
+      --blue-txt:   #B5D4F4;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg2);
+    color: var(--txt);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app {
+    max-width: 520px;
+    margin: 0 auto;
+    width: 100%;
+    padding: .75rem .75rem 1.5rem;
+    flex: 1;
+  }
+
+  /* ── HEADER ── */
+  .hdr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg);
+    border: .5px solid var(--brd);
+    border-radius: var(--radius-lg);
+    padding: .875rem 1rem;
+    margin-bottom: .75rem;
+  }
+  .hdr-ico {
+    width: 40px; height: 40px;
+    border-radius: var(--radius);
+    background: var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .hdr-ico svg { width: 22px; height: 22px; }
+  .hdr-t  { font-size: 15px; font-weight: 600; color: var(--txt); line-height: 1.25; }
+  .hdr-s  { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex; gap: 6px;
+    background: var(--bg);
+    border: .5px solid var(--brd);
+    border-radius: var(--radius-lg);
+    padding: 4px;
+    margin-bottom: .75rem;
+  }
+  .tab {
+    flex: 1; padding: 9px 4px;
+    border: none; border-radius: var(--radius);
+    background: transparent;
+    font-size: 13px; font-weight: 500;
+    color: var(--txt2);
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+  }
+  .tab.on {
+    background: var(--teal);
+    color: #E1F5EE;
+  }
+
+  /* ── SEARCH ── */
+  .search-wrap {
+    position: relative;
+    margin-bottom: .625rem;
+  }
+  .search-ico {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--txt3);
+    pointer-events: none;
+  }
+  .search-f {
+    width: 100%; padding: 9px 10px 9px 32px;
+    border: .5px solid var(--brd);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--txt);
+    font-size: 14px; font-family: inherit;
+  }
+  .search-f:focus { outline: none; border-color: var(--teal); }
+
+  /* ── DRUG LIST ── */
+  .sec-lbl {
+    font-size: 10px; font-weight: 600;
+    color: var(--txt3);
+    text-transform: uppercase; letter-spacing: .07em;
+    margin-bottom: 6px;
+  }
+  .drug-list {
+    display: flex; flex-direction: column; gap: 5px;
+    margin-bottom: .75rem;
+    max-height: 310px; overflow-y: auto;
+  }
+  .drug-btn {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 10px 12px;
+    border: .5px solid var(--brd);
+    border-radius: var(--radius);
+    background: var(--bg);
+    cursor: pointer; text-align: left;
+    transition: border-color .15s, background .15s;
+    gap: 8px;
+  }
+  .drug-btn:active { transform: scale(.98); }
+  .drug-btn.sel { border-color: var(--teal); background: var(--teal-light); }
+  .drug-n  { font-size: 13px; font-weight: 500; color: var(--txt); line-height: 1.3; }
+  .drug-btn.sel .drug-n  { color: var(--teal-dark); }
+  .drug-meta { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+  .drug-btn.sel .drug-meta { color: var(--teal); }
+  .drug-max { font-size: 10px; color: var(--txt3); text-align: right; flex-shrink: 0; max-width: 100px; line-height: 1.3; }
+
+  /* ── INPUTS ── */
+  .inputs-card {
+    background: var(--bg);
+    border: .5px solid var(--brd);
+    border-radius: var(--radius-lg);
+    padding: .875rem;
+    margin-bottom: .625rem;
+    display: none;
+  }
+  .inp-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .inp-row:last-child { margin-bottom: 0; }
+  .inp-lbl { font-size: 12px; color: var(--txt2); min-width: 108px; }
+  .inp-f {
+    flex: 1; padding: 8px 10px;
+    border: .5px solid var(--brd2);
+    border-radius: var(--radius);
+    background: var(--bg2);
+    color: var(--txt);
+    font-size: 14px; font-family: inherit;
+  }
+  .inp-f:focus { outline: none; border-color: var(--teal); }
+  .inp-u { font-size: 11px; color: var(--txt3); min-width: 36px; text-align: right; }
+
+  /* ── BUTTON ── */
+  .calc-cta {
+    width: 100%; padding: 13px;
+    background: var(--teal);
+    border: none; border-radius: var(--radius-lg);
+    color: #E1F5EE;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    transition: background .15s;
+    margin-bottom: .625rem;
+    display: none;
+  }
+  .calc-cta:active { background: var(--teal-dark); }
+
+  /* ── RESULT ── */
+  .result {
+    background: var(--bg);
+    border: .5px solid var(--brd);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.125rem;
+    margin-bottom: .625rem;
+    display: none;
+  }
+  .result.show { display: block; }
+  .res-drug { font-size: 11px; color: var(--txt2); margin-bottom: 4px; }
+  .res-main { font-size: 30px; font-weight: 600; color: var(--teal); line-height: 1.1; }
+  .res-unit { font-size: 13px; color: var(--txt2); margin-left: 6px; }
+  .res-div { border: none; border-top: .5px solid var(--brd); margin: 10px 0; }
+  .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .res-cell { background: var(--bg2); border-radius: var(--radius); padding: 8px 10px; }
+  .res-cell-lbl { font-size: 10px; color: var(--txt3); margin-bottom: 2px; }
+  .res-cell-val { font-size: 13px; font-weight: 500; color: var(--txt); line-height: 1.3; }
+
+  /* ── ALERT BOXES ── */
+  .alert { border-radius: var(--radius); padding: 9px 11px; margin-top: 8px; font-size: 12px; line-height: 1.55; }
+  .alert-max  { background: var(--red-bg);   border: .5px solid var(--red-brd);   color: var(--red-txt); }
+  .alert-obs  { background: var(--amber-bg); border: .5px solid var(--amber-brd); color: var(--amber-txt); }
+  .alert-cmnt { background: var(--blue-bg);  border: .5px solid var(--blue-brd);  color: var(--blue-txt); }
+
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--txt2); font-size: 13px; }
+  .empty svg { width: 32px; height: 32px; color: var(--txt3); margin-bottom: .5rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg);
+    border-top: .5px solid var(--brd);
+    padding: .75rem 1rem;
+    text-align: center;
+    font-size: 10px;
+    color: var(--txt3);
+    line-height: 1.7;
+  }
+  footer strong { color: var(--txt2); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#E1F5EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>
+      </svg>
+    </div>
+    <div>
+      <div class="hdr-t">Calculadora UTIP</div>
+      <div class="hdr-s">Medicações Pediátricas · Dr. Felipe Feitosa</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="switchTab('abx',this)">Antibióticos</button>
+    <button class="tab"    onclick="switchTab('cont',this)">Infusão Contínua</button>
+  </div>
+
+  <!-- =================== TAB ANTIBIÓTICOS =================== -->
+  <div id="tab-abx">
+    <div class="search-wrap">
+      <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="search-f" type="text" id="abx-search" placeholder="Buscar antibiótico..." oninput="filterAbx()">
+    </div>
+    <div class="sec-lbl">Selecionar antibiótico</div>
+    <div class="drug-list" id="abx-list"></div>
+
+    <div class="inputs-card" id="abx-inputs">
+      <div class="inp-row">
+        <span class="inp-lbl">Peso</span>
+        <input class="inp-f" type="number" id="abx-peso" placeholder="Ex: 12" min="0.5" max="150" step="0.1">
+        <span class="inp-u">kg</span>
+      </div>
+    </div>
+    <button class="calc-cta" id="abx-cta" onclick="calcAbx()">Calcular dose</button>
+    <div class="result" id="abx-result"></div>
+
+    <div class="empty" id="abx-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>
+      </svg>
+      <div>Selecione um antibiótico acima</div>
+    </div>
+  </div>
+
+  <!-- =================== TAB INFUSÃO CONTÍNUA =================== -->
+  <div id="tab-cont" style="display:none">
+    <div class="search-wrap">
+      <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="search-f" type="text" id="cont-search" placeholder="Buscar droga..." oninput="filterCont()">
+    </div>
+    <div class="sec-lbl">Selecionar droga</div>
+    <div class="drug-list" id="cont-list"></div>
+
+    <div class="inputs-card" id="cont-inputs">
+      <div class="inp-row">
+        <span class="inp-lbl">Peso</span>
+        <input class="inp-f" type="number" id="cont-peso" placeholder="Ex: 12" min="0.5" max="150" step="0.1">
+        <span class="inp-u">kg</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Dose desejada</span>
+        <input class="inp-f" type="number" id="cont-dose" placeholder="Dose" step="any">
+        <span class="inp-u" id="cont-dose-u">mcg/kg/min</span>
+      </div>
+    </div>
+    <button class="calc-cta" id="cont-cta" onclick="calcCont()">Calcular ml/h</button>
+    <div class="result" id="cont-result"></div>
+
+    <div class="empty" id="cont-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M19 8l-7 7-4-4"/>
+      </svg>
+      <div>Selecione uma droga acima</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- FOOTER -->
+<footer>
+  <strong>Dr. Felipe Feitosa Queiroz</strong><br>
+  CRM-PE 24005 · UTI Pediátrica<br>
+  Uso exclusivo profissional — verificar ajuste renal quando indicado
+</footer>
+
+<script>
+// ─────────────────────────────────────────────
+//  DADOS — ANTIBIÓTICOS
+// ─────────────────────────────────────────────
+const ABX = [
+  {
+    n:"Abelcet",dose:3,unit:"mg/kg/dia",dil:"50mg/10ml",conc:5,int:24,
+    redilFactor:5,sol:"SG 5%",tempo:"2h",max:"1,5 a 2g (dose cumulativa)",obs:null,
+    comments:[
+      {campo:"Dose",txt:"ANFO B COMPLEXO LIPÍDICO: 3–5 mg/kg/dia"},
+      {campo:"Diluição",txt:"Também disponível: 100mg/20ml"}
+    ]
+  },
+  {
+    n:"Aciclovir (250mg+5ml)",dose:30,unit:"mg/kg/dia",dil:"250mg+5ml AD",conc:50,int:8,
+    redilFactor:10,sol:"SG 5%, SF 0,9%",tempo:"1h",max:"3200mg/dia",
+    obs:"Rediluição: concentração máx. 7mg/ml (nesse cálculo = 5mg/ml). Se restrição hídrica: até 10mg/ml.",
+    comments:[
+      {campo:"Dose",txt:"10–15 mg/kg/dose se <12 anos | 10 mg/kg/dose se >12 anos 8/8h | HIV+ = 20 mg/kg/dose"}
+    ]
+  },
+  {
+    n:"Aciclovir (250mg+10ml)",dose:30,unit:"mg/kg/dia",dil:"250mg+10ml AD",conc:25,int:8,
+    redilFactor:5,sol:"SG 5%, SF 0,9%",tempo:"1h",max:"3200mg/dia",
+    obs:"Concentração nesse cálculo = 5mg/ml. Máx 7mg/ml; se restrição hídrica: até 10mg/ml.",
+    comments:[]
+  },
+  {
+    n:"Ambisome",dose:3,unit:"mg/kg/dia",dil:"50mg+12ml AD",conc:4,int:24,
+    redilFactor:4,sol:"SG 5%",tempo:"2h",max:null,
+    obs:"Rediluição concentração final: 1–2mg/ml; em crianças pode usar 0,2–0,5mg/ml. Nesse cálculo: 1mg/ml.",
+    comments:[
+      {campo:"Dose",txt:"3–5 mg/kg/dia; se SNC: 5 mg/kg/dia"}
+    ]
+  },
+  {
+    n:"Amicacina",dose:15,unit:"mg/kg/dia",dil:"250mg/ml",conc:250,int:24,
+    redilFactor:50,sol:"SG 5%, SF 0,9%",tempo:"30min a 1h",max:"1000mg/dia",
+    obs:"Diluição: 0,25 a 5mg/ml — nesse cálculo foi usada a concentração máxima.",
+    comments:[]
+  },
+  {
+    n:"Ampicilina",dose:150,unit:"mg/kg/dia",dil:"1g+10ml AD",conc:100,int:6,
+    redilFactor:null,sol:"IV lento sem rediluição",tempo:"IV lento",max:"12g/dia",obs:null,
+    comments:[
+      {campo:"Dose",txt:"Meningites: 300–400 mg/kg/dia"}
+    ]
+  },
+  {
+    n:"Anfotericina B",dose:1,unit:"mg/kg/dia",dil:"50mg+10ml AD",conc:5,int:24,
+    redilFactor:"especial",sol:"SG 5%",tempo:"4 a 6h",max:"100mg",
+    obs:"Protegido da luz. Rediluição: Vol = Dose(ml) × Conc / 0,25 ml (concentração 0,25mg/ml em AVC). Se via periférica: 0,1mg/ml.",
+    comments:[]
+  },
+  {
+    n:"Azitromicina",dose:10,unit:"mg/kg/dia",dil:"200mg/5ml",conc:40,int:24,
+    redilFactor:null,sol:"Via oral",tempo:"Via oral",max:"500mg/dose",obs:"Via oral",
+    comments:[]
+  },
+  {
+    n:"Cefepime",dose:150,unit:"mg/kg/dia",dil:"1g+10ml AD",conc:100,int:8,
+    redilFactor:2.5,sol:"SG 5%, SF 0,9%",tempo:"30min a 3h",max:"2g/dose",
+    obs:"Rediluído para 40mg/ml (diluição máxima). Tempo-dependente: em infecções graves usar infusão prolongada em 3h.",
+    comments:[]
+  },
+  {
+    n:"Cefotaxima",dose:100,unit:"mg/kg/dia",dil:"1g+20ml AD",conc:100,int:6,
+    redilFactor:0,sol:"AD",tempo:"5–10min",max:"12g/dia",obs:null,
+    comments:[
+      {campo:"Dose",txt:"100–200 mg/kg/dia 6–8h; em meningite: 200–300 mg/kg/dia 6/6h"}
+    ]
+  },
+  {
+    n:"Ceftarolime",dose:36,unit:"mg/kg/dia",dil:"600mg+20ml AD",conc:30,int:8,
+    redilFactor:5,sol:"SG 5%, SF 0,9%",tempo:"1h",max:"1200mg/dia",
+    obs:"<33kg: 12mg/kg/dose 8/8h | >33kg: 400mg a cada 8h ou 600mg a cada 12h. Rediluição: 6mg/ml (máx 12mg/ml).",
+    comments:[]
+  },
+  {
+    n:"Ceftriaxone",dose:100,unit:"mg/kg/dia",dil:"1g+10ml AD",conc:100,int:12,
+    redilFactor:2.5,sol:"SG 5%, SF 0,9%, AD",tempo:"5min (sem rediluição) ou 30min (rediluído)",max:"4g/dia",
+    obs:"Lavar linha venosa se em uso de cálcio. Pode ser feito sem rediluição em 5 min, principalmente se sem cálcio. Não usar em prematuros ou RN a termo <28 dias com cálcio ou hiperbilirrubinemia.",
+    comments:[]
+  },
+  {
+    n:"Ciprofloxacino",dose:30,unit:"mg/kg/dia",dil:"2mg/ml (pronto)",conc:2,int:12,
+    redilFactor:null,sol:"Pronto para uso",tempo:"1h",max:"1200mg/dia",obs:null,
+    comments:[
+      {campo:"Dose",txt:"20–30 mg/kg/dia"}
+    ]
+  },
+  {
+    n:"Clindamicina",dose:40,unit:"mg/kg/dia",dil:"300mg/2ml",conc:150,int:8,
+    redilFactor:15,sol:"SG 5%, SF 0,9%",tempo:"30 a 60min",max:"2,7g/dia (infecção grave)",
+    obs:"Rediluição: concentração máx 18mg/ml (nesse cálculo: 10mg/ml). Infusão rápida: risco de hipotensão e PCR. Pode ser feito a cada 6 ou 8h. 20–40 mg/kg/dia; se infecção severa ou MRSA: 40mg/kg/dia.",
+    comments:[]
+  },
+  {
+    n:"Cloranfenicol",dose:100,unit:"mg/kg/dia",dil:"1g+10ml AD",conc:100,int:6,
+    redilFactor:null,sol:"IV lento sem rediluição",tempo:"IV lento",max:"4g/dia",obs:null,
+    comments:[]
+  },
+  {
+    n:"Fluconazol",dose:12,unit:"mg/kg/dia",dil:"2mg/ml (pronto)",conc:2,int:24,
+    redilFactor:null,sol:"Pronto para uso",tempo:"60 a 120min",max:"600mg/dia",
+    obs:"Correr em linha venosa única. Se dose >6mg/kg/dia: infundir em 2h. 6–12 mg/kg/dia.",
+    comments:[]
+  },
+  {
+    n:"Gentamicina",dose:5,unit:"mg/kg/dia",dil:"40mg/ml",conc:40,int:24,
+    redilFactor:4,sol:"SG 5%, SF 0,9%",tempo:"30 a 60min",max:"300mg/dia",
+    obs:"Rediluição: concentração máxima nesse cálculo: 10mg/ml.",
+    comments:[]
+  },
+  {
+    n:"Levofloxacina",dose:20,unit:"mg/kg/dia",dil:"5mg/ml (pronto)",conc:5,int:12,
+    redilFactor:null,sol:"Pronto para uso",tempo:"60 a 90min",max:"500mg/dose",
+    obs:"20 mg/kg/dia 12/12h (6m–5 anos) | 10 mg/kg/dia 24/24h (>5 anos).",
+    comments:[]
+  },
+  {
+    n:"Linezolida",dose:30,unit:"mg/kg/dia",dil:"2mg/ml (pronto)",conc:2,int:12,
+    redilFactor:null,sol:"Pronto para uso",tempo:"30min a 2h",max:"600mg/dose",
+    obs:"Lavar linha venosa antes e após a aplicação. ≥12 anos: 600mg 12/12h.",
+    comments:[]
+  },
+  {
+    n:"Meropeném",dose:120,unit:"mg/kg/dia",dil:"1g+20ml AD",conc:50,int:8,
+    redilFactor:5,sol:"SG 5%, SF 0,9%",tempo:"2 a 3h",max:"2g/dose",
+    obs:"60–120 mg/kg/dia. Rediluição: 1–20mg/ml (nesse cálculo: 10mg/ml). Tempo-dependente: infundir em 2–3h em infecções graves.",
+    comments:[]
+  },
+  {
+    n:"Metronidazol",dose:30,unit:"mg/kg/dia",dil:"5mg/ml (pronto)",conc:5,int:8,
+    redilFactor:null,sol:"Pronto para uso",tempo:"30 a 60min",max:"1500mg/dia",
+    obs:"22,5–40 mg/kg/dia. Frasco-ampola 100ml. Dose máxima por frasco: 100ml.",
+    comments:[]
+  },
+  {
+    n:"Micafungina",dose:4,unit:"mg/kg/dia",dil:"100mg+5ml AD",conc:20,int:24,
+    redilFactor:"especial",sol:"SG 5%, SF 0,9%",tempo:"1h",max:"150mg/dose",
+    obs:"Protegido da luz. Vol rediluição = Dose(ml) / 0,1. Concentração: 0,5–4mg/ml (nesse cálculo: 2mg/ml); se >1,5mg/ml usar AVC. 2–10 mg/kg/dia (média 4); >40kg: 100–150mg/dia. Não reajusta na lesão renal.",
+    comments:[]
+  },
+  {
+    n:"Oxacilina",dose:200,unit:"mg/kg/dia",dil:"500mg+5ml AD",conc:100,int:4,
+    redilFactor:5,sol:"SG 5%, SF 0,9%",tempo:"30min",max:"12g/dia",
+    obs:"300–400 mg/kg/dia em infecções graves e SNC (intervalo 4/4h). Rediluição: 20mg/ml; se via periférica pode ser feito sem rediluição.",
+    comments:[]
+  },
+  {
+    n:"Penicilina Cristalina",dose:100000,unit:"U/kg/dia",dil:"5 milhões + 8ml AD",conc:500000,int:4,
+    redilFactor:100,sol:"SG 5%, SF 0,9%",tempo:"1h",max:"24 milhões U/dia",obs:null,
+    comments:[]
+  },
+  {
+    n:"Pip-Tazo 200 (4,5g+10ml)",dose:200,unit:"mg/kg/dia",dil:"4,5g+10ml AD",conc:400,int:6,
+    redilFactor:20,sol:"SG 5%, SF 0,9%",tempo:"2 a 3h",max:"12g/dia",
+    obs:"200–400 mg/kg/dia; em infecções mais graves iniciar com 300. Rediluição: 20–80mg/ml (nesse cálculo: 20mg/ml — tempo de infusão prolongado). Tempo-dependente: infundir em 2–3h.",
+    comments:[]
+  },
+  {
+    n:"Pip-Tazo 300 (4,5g+20ml)",dose:300,unit:"mg/kg/dia",dil:"4,5g+20ml AD",conc:200,int:6,
+    redilFactor:10,sol:"SG 5%, SF 0,9%",tempo:"2 a 3h",max:"12g/dia",
+    obs:"300–400 mg/kg/dia. Rediluição: 20–80mg/ml (nesse cálculo: 20mg/ml). Tempo-dependente: infundir em 2–3h.",
+    comments:[]
+  },
+  {
+    n:"Polimixina B (18.000 U/kg/dia)",dose:18000,unit:"U/kg/dia",dil:"500.000UI + 10ml AD",conc:50000,int:12,
+    redilFactor:30,sol:"SG 5%, SF 0,9%",tempo:"1 a 2h",max:"2 milhões U/dia",
+    obs:"Protegido da luz. 15.000–45.000 U/kg/dia a cada 12h (10.000U = 1mg). Concentração final: 1.000–1.660 U/ml (nesse cálculo: diluição máxima).",
+    comments:[]
+  },
+  {
+    n:"Polimixina B (40.000 U/kg/dia)",dose:40000,unit:"U/kg/dia",dil:"500.000UI + 5ml AD",conc:100000,int:12,
+    redilFactor:60,sol:"SG 5%, SF 0,9%",tempo:"1 a 2h",max:"2 milhões U/dia",
+    obs:"Protegido da luz. 15.000–45.000 U/kg/dia a cada 12h (10.000U = 1mg). Concentração final: 1.000–1.660 U/ml (nesse cálculo: diluição máxima).",
+    comments:[]
+  },
+  {
+    n:"Sulfa-TMT",dose:100,unit:"mg/kg/dia",dil:"400/80mg + 5ml AD",conc:80,int:6,
+    redilFactor:25,sol:"SG 5%",tempo:"60 a 90min",max:"1600mg de sulfa/dia",
+    obs:"40–50 mg/kg/dia sulfa 12/12h; em infecções graves/Pneumocystis: 100mg/kg/dia 6/6h. Rediluição: 1ml para 25ml SG 5%; se restrição hídrica: 10–15ml SG 5%.",
+    comments:[]
+  },
+  {
+    n:"Teicoplanina 200mg (200mg+3ml AD)",dose:10,unit:"mg/kg/dia",dil:"200mg+3ml AD",conc:66,int:24,
+    redilFactor:16,sol:"SG 5%, SF 0,9%",tempo:"30min",max:"400mg/dia",
+    obs:"10 mg/kg/dia 12/12h nos primeiros 2 dias, após 6–10 mg/kg/dia 24/24h. Rediluição: 2–4mg/ml (nesse cálculo: 4mg/ml). Incompatível com aminoglicosídeos. Também disponível apresentação 400mg+3ml AD. Fazer 12/12h nos 2 primeiros dias, após manter mesma dose 24/24h.",
+    comments:[]
+  },
+  {
+    n:"Teicoplanina 400mg (400mg+3ml AD)",dose:10,unit:"mg/kg/dia",dil:"400mg+3ml AD",conc:133,int:24,
+    redilFactor:33,sol:"SG 5%, SF 0,9%",tempo:"30min",max:"400mg/dia",
+    obs:"Ver observações da Teicoplanina 200mg. Fazer 12/12h nos 2 primeiros dias, após manter mesma dose 24/24h.",
+    comments:[]
+  },
+  {
+    n:"Vancomicina (500mg+10ml AD)",dose:60,unit:"mg/kg/dia",dil:"500mg+10ml AD",conc:50,int:6,
+    redilFactor:10,sol:"SG 5%, SF 0,9%",tempo:"1 a 2h",max:"2g/dia",
+    obs:"40–60 mg/kg/dia.",
+    comments:[]
+  },
+  {
+    n:"Vancomicina (500mg+5ml AD)",dose:60,unit:"mg/kg/dia",dil:"500mg+5ml AD",conc:100,int:6,
+    redilFactor:20,sol:"SG 5%, SF 0,9%",tempo:"1 a 2h",max:"2g/dia",
+    obs:"40–60 mg/kg/dia.",
+    comments:[]
+  },
+];
+
+// ─────────────────────────────────────────────
+//  DADOS — INFUSÃO CONTÍNUA
+// ─────────────────────────────────────────────
+const CONT = [
+  {
+    n:"Adrenalina",conc:1000,vDrug:5,vDil:55,dosePad:0.15,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SF 0,9%",padrao:"5 + 55ml",
+    obs:null,
+    comments:[{campo:"Faixa de dose",txt:"0,05–0,3 mcg/kg/min = dose beta\n>0,3 mcg/kg/min = dose alfa"}]
+  },
+  {
+    n:"Clonidina",conc:150,vDrug:2,vDil:58,dosePad:0.5,doseU:"mcg/kg/h",fator:1,hora:1,sol:"SF 0,9%",padrao:null,
+    obs:null,
+    comments:[
+      {campo:"Dose intermitente",txt:"1–5 mcg/kg/dose a cada 6–8h; máx 200 mcg/dose."},
+      {campo:"Dose contínua",txt:"Infusão contínua: 0,5–3 mcg/kg/h"}
+    ]
+  },
+  {
+    n:"Dexmedetomidina",conc:100,vDrug:2,vDil:48,dosePad:0.6,doseU:"mcg/kg/h",fator:1,hora:1,sol:"SF 0,9%",padrao:"2 + 48ml",
+    obs:null,
+    comments:[
+      {campo:"Faixa de dose",txt:"0,2–1 mcg/kg/h. Desmame: reduzir 0,1 mcg/kg/h a cada 12–24h."}
+    ]
+  },
+  {
+    n:"Dobutamina",conc:12500,vDrug:28.8,vDil:31.2,dosePad:5,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SG 5% ou SF 0,9%",padrao:"20 + 80ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Dopamina",conc:5000,vDrug:10,vDil:50,dosePad:5,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SG 5% ou SF 0,9%",padrao:"10 + 50ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Fentanil",conc:50,vDrug:10,vDil:50,dosePad:2,doseU:"mcg/kg/h",fator:1,hora:1,sol:"SG 5% ou SF 0,9%",padrao:"10 + 50ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Heparina",conc:5000,vDrug:5,vDil:55,dosePad:20,doseU:"UI/kg/h",fator:1,hora:1,sol:"SF 0,9%",padrao:"5 + 55ml",
+    obs:null,
+    comments:[{campo:"Dose",txt:"20 UI/kg/h — ajustar conforme TTPA."}]
+  },
+  {
+    n:"Insulina Simples",conc:100,vDrug:1,vDil:100,dosePad:0.2,doseU:"UI/kg/h",fator:1,hora:1,sol:"SF 0,9%",padrao:"1 + 100ml",
+    obs:"Trocar a cada 6h. Correr 50ml da solução para saturação da linha antes da instalação.",
+    comments:[]
+  },
+  {
+    n:"Ketamina",conc:50,vDrug:3,vDil:72,dosePad:20,doseU:"mcg/kg/min",fator:1000,hora:60,sol:"SG 5% ou SF 0,9%",padrao:"3 + 72ml",
+    obs:null,
+    comments:[{campo:"Faixa de dose",txt:"5–20 mcg/kg/min"}]
+  },
+  {
+    n:"Midazolam",conc:5000,vDrug:3,vDil:57,dosePad:3,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SG 5% ou SF 0,9%",padrao:"3 + 57ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Milrinone",conc:1000,vDrug:10,vDil:50,dosePad:0.375,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SG 5% ou SF 0,9%",padrao:"10 + 50ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Morfina (10mg/ml)",conc:10000,vDrug:4,vDil:56,dosePad:15,doseU:"mcg/kg/h",fator:1,hora:1,sol:"SG 5% ou SF 0,9%",padrao:"4 + 56ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Morfina (1mg/ml)",conc:1000,vDrug:4,vDil:56,dosePad:15,doseU:"mcg/kg/h",fator:1,hora:1,sol:"SG 5% ou SF 0,9%",padrao:"4 + 56ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Nitroprussiato",conc:25000,vDrug:2,vDil:58,dosePad:1,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SG 5%",padrao:"2 + 58ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Noradrenalina",conc:1000,vDrug:5,vDil:55,dosePad:0.25,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SF 0,9%",padrao:"5 + 55ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Octreotide",conc:500,vDrug:2,vDil:48,dosePad:1,doseU:"mcg/kg/h",fator:1,hora:1,sol:"SF 0,9%",padrao:null,
+    obs:null,
+    comments:[{campo:"Dose",txt:"Dose inicial: 1 mcg/kg, seguida de 1–5 mcg/kg/h em infusão contínua."}]
+  },
+  {
+    n:"Pancurônio",conc:2000,vDrug:2,vDil:58,dosePad:0.4,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SF 0,9%",padrao:"2 + 58ml",
+    obs:null,
+    comments:[{campo:"Faixa de dose",txt:"0,4–1,0 mcg/kg/min"}]
+  },
+  {
+    n:"Propofol",conc:10,vDrug:20,vDil:0,dosePad:4,doseU:"mg/kg/h",fator:1,hora:1,sol:"Puro",padrao:"20ml puro",
+    obs:null,
+    comments:[{campo:"Faixa de dose",txt:"1–4 mg/kg/h"}]
+  },
+  {
+    n:"Rocurônio",conc:10,vDrug:10,vDil:50,dosePad:7,doseU:"mcg/kg/min",fator:1000,hora:60,sol:"SG 5% ou SF 0,9%",padrao:"10 + 50ml",
+    obs:null,
+    comments:[{campo:"Uso contínuo",txt:"7–12 mcg/kg/min"}]
+  },
+  {
+    n:"Salbutamol",conc:500,vDrug:20,vDil:40,dosePad:10,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SG 5% ou SF 0,9%",padrao:"20 + 40ml",
+    obs:null,comments:[]
+  },
+  {
+    n:"Remifentanil",conc:1000,vDrug:4,vDil:36,dosePad:0.4,doseU:"mcg/kg/min",fator:1,hora:60,sol:"SG 5% ou SF 0,9%",padrao:null,
+    obs:"FA 1mg/2mg ou 5mg — diluir 1mg/ml. Concentração nessa solução: 100mcg/ml (faixa: 20–250 mcg/ml). Não diluir com Ringer Lactato. Potência = fentanil.",
+    comments:[{campo:"Faixa de dose",txt:"0,1–0,5 mcg/kg/min (em anestesia máx 1 mcg/kg/min)."}]
+  },
+  {
+    n:"Sufentanil",conc:50,vDrug:4,vDil:36,dosePad:0.5,doseU:"mcg/kg/h",fator:1,hora:1,sol:"SG 5% ou SF 0,9%",padrao:null,
+    obs:null,
+    comments:[{campo:"Faixa de dose",txt:"0,2–0,5 mcg/kg/h"}]
+  },
+  {
+    n:"Sulf. Magnésio 50% (Asma)",conc:500,vDrug:10,vDil:90,dosePad:50,doseU:"mg/kg/h",fator:1000,hora:1,sol:"SG 5% ou SF 0,9%",padrao:"10 + 90ml",
+    magSulfato:true,
+    obs:"Diluição mínima 1:8. Pode ser feito em dose única em 30min–1h (repetindo até 2×), ou em infusão de 4h (preferencial: 50 mg/kg/h em 4h). Dose máx: 2000mg. Objetivo: Mg 4–6 mEq/L.",
+    comments:[]
+  },
+  {
+    n:"Sulf. Magnésio 10% (Asma)",conc:100,vDrug:10,vDil:30,dosePad:50,doseU:"mg/kg/h",fator:1000,hora:1,sol:"SG 5% ou SF 0,9%",padrao:null,
+    magSulfato:true,
+    obs:"Diluição Mg 10%: mínima 1:2. 25–75 mg/kg/h em 1–4h (preferencial: 50 mg/kg/h em 4h). Dose máx: 2000mg. Objetivo: Mg 4–6 mEq/L.",
+    comments:[]
+  },
+  {
+    n:"Tionembutal",conc:25,vDrug:20,vDil:40,dosePad:5,doseU:"mg/kg/h",fator:1,hora:1,sol:"SG 5% ou SF 0,9%",padrao:null,
+    obs:"Diluir 1 FA (500mg+20ml ou 1g+40ml diluente). Bolus: 2–5 mg/kg em 10 min; após infusão contínua 1–5 mg/kg/h.",
+    comments:[]
+  },
+  {
+    n:"Vasopressina",conc:20,vDrug:1,vDil:119,dosePad:0.0005,doseU:"UI/kg/min",fator:1,hora:60,sol:"SF 0,9%",padrao:"1 + 119ml",
+    obs:null,
+    comments:[{campo:"Faixa de dose",txt:"Iniciar 0,0005 UI/kg/min, aumentar gradativamente até 0,002 UI/kg/min (ideal). Máx: 0,008 UI/kg/min."}]
+  },
+];
+
+// ─────────────────────────────────────────────
+//  ESTADO
+// ─────────────────────────────────────────────
+let selAbx = null, selCont = null;
+
+// ─────────────────────────────────────────────
+//  TABS
+// ─────────────────────────────────────────────
+function switchTab(t, el) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('tab-abx').style.display  = t === 'abx'  ? '' : 'none';
+  document.getElementById('tab-cont').style.display = t === 'cont' ? '' : 'none';
+}
+
+// ─────────────────────────────────────────────
+//  ANTIBIÓTICOS
+// ─────────────────────────────────────────────
+function renderAbxList(filter) {
+  const el = document.getElementById('abx-list');
+  const q = (filter || '').toLowerCase();
+  el.innerHTML = ABX
+    .map((d, i) => [d, i])
+    .filter(([d]) => !q || d.n.toLowerCase().includes(q))
+    .map(([d, i]) => `
+      <button class="drug-btn${selAbx===i?' sel':''}" onclick="selAbxDrug(${i})">
+        <div>
+          <div class="drug-n">${d.n}</div>
+          <div class="drug-meta">${d.dose} ${d.unit} · q${d.int}h</div>
+        </div>
+        ${d.max ? `<div class="drug-max">${d.max}</div>` : ''}
+      </button>`).join('');
+}
+
+function filterAbx() {
+  renderAbxList(document.getElementById('abx-search').value);
+}
+
+function selAbxDrug(i) {
+  selAbx = i;
+  renderAbxList(document.getElementById('abx-search').value);
+  document.getElementById('abx-inputs').style.display = 'block';
+  document.getElementById('abx-cta').style.display    = 'block';
+  document.getElementById('abx-empty').style.display  = 'none';
+  document.getElementById('abx-result').classList.remove('show');
+  document.getElementById('abx-peso').focus();
+}
+
+function calcAbx() {
+  if (selAbx === null) return;
+  const d    = ABX[selAbx];
+  const peso = parseFloat(document.getElementById('abx-peso').value);
+  if (!peso || peso <= 0) { alert('Informe o peso'); return; }
+
+  // Fórmula: ROUND((dose × peso) / conc / (24 / intervalo), 1)
+  const volDose = Math.round(((d.dose * peso) / d.conc / (24 / d.int)) * 10) / 10;
+
+  let volRedil = null;
+  if (typeof d.redilFactor === 'number' && d.redilFactor > 0) {
+    volRedil = (volDose * d.redilFactor).toFixed(1);
+  }
+  if (d.n === 'Anfotericina B') {
+    volRedil = (volDose * d.conc / 0.25).toFixed(1) + 'ml (0,25mg/ml)';
+  }
+  if (d.n === 'Micafungina') {
+    volRedil = (volDose / 0.1).toFixed(1) + 'ml';
+  }
+
+  const cmntHtml = d.comments.length
+    ? `<div class="alert alert-cmnt"><strong>Notas clínicas:</strong><br>` +
+      d.comments.map(c => `<b>${c.campo}:</b> ${c.txt.replace(/\n/g,'<br>')}`).join('<br>') +
+      `</div>`
+    : '';
+
+  const el = document.getElementById('abx-result');
+  el.innerHTML = `
+    <div class="res-drug">${d.n} · ${d.dose} ${d.unit} · q${d.int}h</div>
+    <div><span class="res-main">${volDose}</span><span class="res-unit">ml / dose</span></div>
+    <hr class="res-div">
+    <div class="res-grid">
+      <div class="res-cell"><div class="res-cell-lbl">Peso</div><div class="res-cell-val">${peso} kg</div></div>
+      <div class="res-cell"><div class="res-cell-lbl">Intervalo</div><div class="res-cell-val">q${d.int}h</div></div>
+      <div class="res-cell"><div class="res-cell-lbl">Diluição</div><div class="res-cell-val">${d.dil}</div></div>
+      ${volRedil ? `<div class="res-cell"><div class="res-cell-lbl">Vol rediluição</div><div class="res-cell-val">${volRedil} ml</div></div>` : ''}
+      <div class="res-cell"><div class="res-cell-lbl">Diluente</div><div class="res-cell-val">${d.sol}</div></div>
+      <div class="res-cell"><div class="res-cell-lbl">Tempo infusão</div><div class="res-cell-val">${d.tempo}</div></div>
+    </div>
+    ${d.max  ? `<div class="alert alert-max"><strong>Dose máxima:</strong> ${d.max}</div>` : ''}
+    ${d.obs  ? `<div class="alert alert-obs"><strong>Atenção:</strong> ${d.obs}</div>` : ''}
+    ${cmntHtml}
+  `;
+  el.classList.add('show');
+  el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ─────────────────────────────────────────────
+//  INFUSÃO CONTÍNUA
+// ─────────────────────────────────────────────
+function renderContList(filter) {
+  const el = document.getElementById('cont-list');
+  const q  = (filter || '').toLowerCase();
+  el.innerHTML = CONT
+    .map((d, i) => [d, i])
+    .filter(([d]) => !q || d.n.toLowerCase().includes(q))
+    .map(([d, i]) => `
+      <button class="drug-btn${selCont===i?' sel':''}" onclick="selContDrug(${i})">
+        <div>
+          <div class="drug-n">${d.n}</div>
+          <div class="drug-meta">Dose padrão: ${d.dosePad} ${d.doseU} · ${d.padrao||'ver obs'}</div>
+        </div>
+      </button>`).join('');
+}
+
+function filterCont() {
+  renderContList(document.getElementById('cont-search').value);
+}
+
+function selContDrug(i) {
+  selCont = i;
+  renderContList(document.getElementById('cont-search').value);
+  const d = CONT[i];
+  document.getElementById('cont-dose-u').textContent = d.doseU;
+  document.getElementById('cont-dose').value = d.dosePad;
+  document.getElementById('cont-inputs').style.display = 'block';
+  document.getElementById('cont-cta').style.display    = 'block';
+  document.getElementById('cont-empty').style.display  = 'none';
+  document.getElementById('cont-result').classList.remove('show');
+  document.getElementById('cont-peso').focus();
+}
+
+function calcCont() {
+  if (selCont === null) return;
+  const d    = CONT[selCont];
+  const peso = parseFloat(document.getElementById('cont-peso').value);
+  const dose = parseFloat(document.getElementById('cont-dose').value);
+  if (!peso || peso <= 0 || isNaN(dose) || dose < 0) { alert('Informe peso e dose'); return; }
+
+  const vTotal  = d.vDrug + d.vDil;
+  const massaSol = d.conc * d.vDrug; // mcg ou UI totais na solução
+  const concMl  = massaSol / vTotal * d.fator; // mcg (ou UI) por ml
+
+  let mlH;
+  if (d.magSulfato) {
+    mlH = (peso * dose * 1000) / (massaSol / vTotal * 1000);
+  } else {
+    mlH = Math.round(((peso * dose) / (concMl / d.hora)) * 10) / 10;
+  }
+
+  const cmntHtml = d.comments.length
+    ? `<div class="alert alert-cmnt"><strong>Notas clínicas:</strong><br>` +
+      d.comments.map(c => `<b>${c.campo}:</b> ${c.txt.replace(/\n/g,'<br>')}`).join('<br>') +
+      `</div>`
+    : '';
+
+  const el = document.getElementById('cont-result');
+  el.innerHTML = `
+    <div class="res-drug">${d.n}</div>
+    <div><span class="res-main">${mlH.toFixed(1)}</span><span class="res-unit">ml/h</span></div>
+    <hr class="res-div">
+    <div class="res-grid">
+      <div class="res-cell"><div class="res-cell-lbl">Peso</div><div class="res-cell-val">${peso} kg</div></div>
+      <div class="res-cell"><div class="res-cell-lbl">Dose</div><div class="res-cell-val">${dose} ${d.doseU}</div></div>
+      <div class="res-cell"><div class="res-cell-lbl">Preparo padrão</div><div class="res-cell-val">${d.padrao||'ver observação'}</div></div>
+      <div class="res-cell"><div class="res-cell-lbl">Vol total solução</div><div class="res-cell-val">${vTotal} ml</div></div>
+      <div class="res-cell"><div class="res-cell-lbl">Diluente</div><div class="res-cell-val">${d.sol}</div></div>
+      <div class="res-cell"><div class="res-cell-lbl">Concentração</div><div class="res-cell-val">${(concMl).toFixed(2)} ${d.doseU.includes('UI')?'UI':'mcg'}/ml</div></div>
+    </div>
+    ${d.obs  ? `<div class="alert alert-obs"><strong>Atenção:</strong> ${d.obs}</div>` : ''}
+    ${cmntHtml}
+  `;
+  el.classList.add('show');
+  el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+renderAbxList();
+renderContList();
+</script>
+</body>
+</html>
